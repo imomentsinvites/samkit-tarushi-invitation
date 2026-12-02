@@ -15,3 +15,164 @@
 @media(min-width:760px){.site-shell{max-width:560px;margin:0 auto;box-shadow:0 0 55px #302b2015}.envelope-screen{max-width:560px;left:50%;transform:translateX(-50%)}.opening-stage{min-height:700px}.opening-video-wrap{max-height:760px;border-radius:22px}.hero-landscape{height:780px}.parents-section,.paper-section,.events-section{padding-left:32px;padding-right:32px}.event-block{margin-bottom:68px}}
 @media(max-width:380px){.site-topbar{padding:0 10px}.site-topbar strong{font-size:8px}.countdown-grid{gap:5px}.countdown-grid>div{padding:10px 2px}.envelope-card{min-height:410px}.scratch-frame{width:min(88vw,350px)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+/* FULL-SCREEN OPENING + PARENTS VIDEO ON PHONES */
+@media (max-width: 759px) {
+
+  /* Opening image / entry screen */
+  .envelope-screen {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    padding: 0;
+    transform: none;
+    overflow: hidden;
+  }
+
+  .envelope-card {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* Opening video */
+  .opening-stage {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .opening-video-wrap {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: auto;
+    border-radius: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .opening-video-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Remove opening text and decorative controls */
+  .site-topbar {
+    display: none;
+  }
+
+  .play-overlay {
+    border-radius: 50%;
+    padding: 15px;
+  }
+
+  .scroll-cue {
+    display: none;
+  }
+
+  /* Parents' video: full-screen, video only */
+  #parents {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  #parents .parents-section {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #parents .section-heading,
+  #parents .parents-note,
+  #parents .video-label {
+    display: none !important;
+  }
+
+  #parents .video-panel {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #000;
+  }
+
+  #parents .video-panel video {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Keep event videos framed */
+  .event-video {
+    width: 100%;
+    height: auto;
+    border-radius: 24px;
+    border: 1px solid #d7c69e;
+  }
+
+  .event-video video {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 9 / 16;
+    object-fit: contain;
+  }
+
+  /* Reduce spacing around sections */
+  .parents-section {
+    padding: 0;
+  }
+}
+
+/* Keep the invitation card narrow on desktop */
+@media (min-width: 760px) {
+  .opening-stage {
+    min-height: 0;
+    height: auto;
+    padding: 0;
+  }
+
+  .opening-video-wrap {
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 9 / 16;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .opening-video-wrap video {
+    object-fit: contain;
+  }
+}
