@@ -3,10 +3,10 @@ import './styles.css';
 
 const BASE = `${import.meta.env.BASE_URL}assets/`;
 const EVENTS = [
-  { id: 'mehendi', title: 'Mehendi', file: 'mehendi.mp4', note: 'A little colour, a lot of laughter, and memories to cherish.' },
-  { id: 'hathbhara-haldi', title: 'Hathbhara & Haldi', file: 'hathbhara-haldi.mp4', note: 'A beautiful beginning, wrapped in love and blessings.' },
-  { id: 'sangeet', title: 'Sangeet', file: 'sangeet.mp4', note: 'An evening of music, dance and celebration.' },
-  { id: 'wedding', title: 'Wedding', file: 'wedding.mp4', note: 'Two hearts, one journey, a lifetime of togetherness.' },
+  { id: 'mehendi', title: 'Mehendi', file: 'mehendi.mp4' },
+  { id: 'hathbhara-haldi', title: 'Hathbhara & Haldi', file: 'hathbhara-haldi.mp4' },
+  { id: 'sangeet', title: 'Sangeet', file: 'sangeet.mp4' },
+  { id: 'wedding', title: 'Wedding', file: 'wedding.mp4' },
 ];
 const RSVP_NUMBER = '7908282160';
 const RSVP_RAW = '917908282160';
@@ -63,15 +63,10 @@ function Preloader({ onReady }) {
 }
 
 function Envelope({ onOpen }) {
-  return <section className="envelope-screen" onClick={onOpen} role="button" tabIndex={0} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onOpen()} aria-label="Open wedding invitation">
-    <div className="envelope-card">
-      <div className="envelope-flap"/>
-      <div className="envelope-line-art" aria-hidden="true">❀　✧　❀</div>
-      <div className="envelope-seal"><img src={`${BASE}images/st-monogram.png`} alt="ST"/></div>
-      <div className="envelope-copy"><h1>You're Invited</h1><p>TAP TO OPEN YOUR INVITATION</p><span>Samkit & Tarushi</span></div>
-      <div className="envelope-bottom">WITH LOVE & BLESSINGS</div>
-    </div>
-    <p className="envelope-hint">Tap anywhere to open</p>
+  return <section className="envelope-screen" onClick={onOpen} role="button" tabIndex={0}
+    onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onOpen()}
+    aria-label="Open wedding invitation" style={{ backgroundImage: `url(${BASE}entry-image.jpg)` }}>
+    <span className="envelope-hint">Tap anywhere to open</span>
   </section>;
 }
 
@@ -99,14 +94,19 @@ function VideoPanel({ src, poster, title, className = '', onEnded, id, eager = f
 
 function OpeningVideo({ onEnded }) {
   const ref = useRef(null);
-  const [playError, setPlayError] = useState(false);
   useProgressiveVideo(ref, true);
-  useEffect(() => { ref.current?.play().catch(() => setPlayError(true)); }, []);
-  return <section className="opening-stage">
-    <div className="opening-video-wrap"><video ref={ref} src={`${BASE}opening-video.mp4`} poster={`${BASE}images/video-poster.svg`} playsInline muted controls={playError} onEnded={onEnded} autoPlay/>
-      {playError && <button className="play-overlay" onClick={() => ref.current?.play().then(() => setPlayError(false))}>Play invitation video</button>}
-    </div>
-    <p className="scroll-cue">SCROLL DOWN <span>⌄</span></p>
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.muted = true;
+    video.play().catch(() => {
+      // Some mobile browsers require a tap before autoplay; native video controls remain hidden.
+    });
+  }, []);
+  return <section className="opening-stage" aria-label="Wedding invitation video">
+    <video ref={ref} className="opening-fullscreen-video" src={`${BASE}opening-video.mp4`}
+      poster={`${BASE}images/video-poster.svg`} playsInline muted autoPlay loop={false}
+      preload="auto" onEnded={onEnded}/>
   </section>;
 }
 
@@ -176,10 +176,8 @@ function Countdown() {
 }
 
 function ParentsSection() {
-  return <section className="parents-section">
-    <div className="section-heading"><p className="eyebrow">WITH THE BLESSINGS OF OUR FAMILIES</p><h2>Our Parents</h2></div>
-    <VideoPanel src={`${BASE}parents-details.mp4`} poster={`${BASE}images/video-poster.svg`} title="With love & blessings"/>
-    <p className="parents-note">Their love, blessings and guidance make this celebration complete.</p>
+  return <section className="parents-section" aria-label="Parents' video">
+    <VideoPanel src={`${BASE}parents-details.mp4`} poster={`${BASE}images/video-poster.svg`} className="parents-video" eager/>
   </section>;
 }
 
@@ -213,15 +211,12 @@ export default function App() {
     {!ready && <Preloader onReady={onReady}/>}
     {ready && !opened && <Envelope onOpen={openInvitation}/>}
     {opened && <>
-      <header className="site-topbar"><span>ST</span><strong>SAMKIT <i>&</i> TARUSHI</strong><button onClick={toggleMusic} aria-label="Toggle music">{musicOn ? '♫ MUSIC ON' : '♫ MUSIC'}</button></header>
       <OpeningVideo onEnded={() => document.getElementById('parents')?.scrollIntoView({ behavior: 'smooth' })}/>
-      <section className="hero-landscape"><div className="landscape-art"><span className="mountain mountain-one"/><span className="mountain mountain-two"/><span className="garden-gate">SAMKIT & TARUSHI</span></div><div className="hero-monogram"><img src={`${BASE}images/st-monogram.png`} alt="ST"/><p>Samkit <i>&</i> Tarushi</p><small>31 JANUARY – 2 FEBRUARY 2027</small></div><a className="scroll-down" href="#parents">SCROLL DOWN <span>⌄</span></a></section>
       <div id="parents"><ParentsSection/></div>
       <Countdown/>
       <ScratchReveal/>
       <section className="events-section" id="events"><div className="section-heading"><p className="eyebrow">THE CELEBRATIONS</p><h2>Join Us For The Festivities</h2><span className="heading-flourish">✧　❀　✧</span></div>
-        {EVENTS.map((event, index) => <article className="event-block" key={event.id}>
-          <div className="event-title"><span>0{index + 1}</span><div><h3>{event.title}</h3><p>{event.note}</p></div></div>
+        {EVENTS.map(event => <article className="event-block" key={event.id}>
           <VideoPanel src={`${BASE}events/${event.file}`} poster={`${BASE}images/video-poster.svg`} className="event-video"/>
         </article>)}
       </section>

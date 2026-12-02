@@ -16,163 +16,69 @@
 @media(max-width:380px){.site-topbar{padding:0 10px}.site-topbar strong{font-size:8px}.countdown-grid{gap:5px}.countdown-grid>div{padding:10px 2px}.envelope-card{min-height:410px}.scratch-frame{width:min(88vw,350px)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 
-/* FULL-SCREEN OPENING + PARENTS VIDEO ON PHONES */
-@media (max-width: 759px) {
 
-  /* Opening image / entry screen */
-  .envelope-screen {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    max-width: none;
-    padding: 0;
-    transform: none;
-    overflow: hidden;
-  }
-
-  .envelope-card {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
-    min-height: 0;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  /* Opening video */
-  .opening-stage {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-    padding: 0;
-    margin: 0;
-    overflow: hidden;
-  }
-
-  .opening-video-wrap {
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    aspect-ratio: auto;
-    border-radius: 0;
-    margin: 0;
-    overflow: hidden;
-  }
-
-  .opening-video-wrap video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-  }
-
-  /* Remove opening text and decorative controls */
-  .site-topbar {
-    display: none;
-  }
-
-  .play-overlay {
-    border-radius: 50%;
-    padding: 15px;
-  }
-
-  .scroll-cue {
-    display: none;
-  }
-
-  /* Parents' video: full-screen, video only */
-  #parents {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-    padding: 0;
-    margin: 0;
-    overflow: hidden;
-  }
-
-  #parents .parents-section {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  #parents .section-heading,
-  #parents .parents-note,
-  #parents .video-label {
-    display: none !important;
-  }
-
-  #parents .video-panel {
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    background: #000;
-  }
-
-  #parents .video-panel video {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: auto;
-    object-fit: cover;
-    object-position: center;
-  }
-
-  /* Keep event videos framed */
-  .event-video {
-    width: 100%;
-    height: auto;
-    border-radius: 24px;
-    border: 1px solid #d7c69e;
-  }
-
-  .event-video video {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 9 / 16;
-    object-fit: contain;
-  }
-
-  /* Reduce spacing around sections */
-  .parents-section {
-    padding: 0;
-  }
+/* Full-viewport opening and parents' video slides */
+html, body, #root { width: 100%; min-height: 100%; }
+body { background: var(--paper); }
+.site-shell { width: 100%; max-width: none; min-height: 100svh; margin: 0; overflow: clip; }
+.envelope-screen {
+  position: fixed; inset: 0; width: 100%; height: 100vh; height: 100svh;
+  max-width: none; transform: none; padding: 0;
+  background: #1b211b center center / cover no-repeat;
 }
-
-/* Keep the invitation card narrow on desktop */
+.envelope-screen::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, #00000008 45%, #00000050 100%);
+}
+.envelope-hint {
+  position: absolute; z-index: 1; bottom: max(28px, env(safe-area-inset-bottom));
+  left: 0; right: 0; margin: 0 auto; width: fit-content;
+  padding: 11px 20px; border: 1px solid #ffffffa6; border-radius: 30px;
+  color: #fff; background: #1b211b66; text-shadow: 0 1px 5px #000;
+}
+.opening-stage {
+  position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 0;
+  padding: 0; margin: 0; display: block; overflow: hidden; background: #111;
+}
+.opening-fullscreen-video {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  max-width: none; object-fit: cover; object-position: center; background: #111;
+}
+.parents-section {
+  width: 100%; height: 100vh; height: 100svh; min-height: 0;
+  padding: 0; margin: 0; display: flex; align-items: stretch; justify-content: center;
+  overflow: hidden; background: #111;
+}
+.parents-video {
+  width: 100%; max-width: none; height: 100%; margin: 0;
+  border: 0; border-radius: 0; box-shadow: none; background: #111;
+}
+.parents-video video {
+  display: block; width: 100%; height: 100%; aspect-ratio: auto;
+  object-fit: cover; object-position: center; background: #111;
+}
+.parents-video .video-label { display: none; }
+/* Event media intentionally remains framed, unlike the opening and parents slides. */
+.events-section { padding: 64px 18px 70px; }
+.events-section .section-heading { padding: 0 12px 28px; }
+.event-block { width: min(100%, 540px); margin: 0 auto 34px; }
+.event-video { width: 100%; max-width: 520px; border-radius: 22px; }
+.event-video video { width: 100%; aspect-ratio: 9 / 16; object-fit: contain; }
+.venue-section { padding: 76px 20px; }
+.venue-section .eyebrow { color: #fff4df; opacity: 1; font-size: 11px; }
+.venue-section h2 { margin-top: 12px; }
 @media (min-width: 760px) {
-  .opening-stage {
-    min-height: 0;
-    height: auto;
-    padding: 0;
-  }
-
-  .opening-video-wrap {
-    width: 100%;
-    max-width: 560px;
-    aspect-ratio: 9 / 16;
-    max-height: none;
-    border-radius: 0;
-  }
-
-  .opening-video-wrap video {
-    object-fit: contain;
-  }
+  .site-shell { max-width: none; margin: 0; box-shadow: none; }
+  .envelope-screen { left: 0; transform: none; max-width: none; }
+  .opening-stage, .parents-section { height: 100svh; min-height: 100svh; }
+  .opening-fullscreen-video, .parents-video video { object-fit: cover; }
+  .events-section { padding-left: 28px; padding-right: 28px; }
+}
+@media (max-width: 600px) {
+  .opening-stage, .parents-section { height: 100svh; min-height: 100svh; }
+  .opening-fullscreen-video, .parents-video video { object-fit: cover; }
+}
+@supports (height: 100dvh) {
+  .envelope-screen, .opening-stage, .parents-section { height: 100dvh; }
+  .opening-stage, .parents-section { min-height: 100dvh; }
 }
