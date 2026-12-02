@@ -46,63 +46,46 @@ function Envelope({ onOpen }) {
 }
 
 function PetalFall() {
-  return <div className="global-petals" aria-hidden="true">
-    {Array.from({length:28},(_,i)=><i key={i} style={{
-      '--left':`${(i*37)%100}%`,'--delay':`${-(i*1.13)%19}s`,
-      '--duration':`${12+(i%7)*1.7}s`,'--size':`${6+(i%4)*2}px`,
-      '--sway':`${(i%2?1:-1)*(24+(i%5)*10)}px`
-    }}/>)}
+  return <div className="section-petals" aria-hidden="true">
+    {Array.from({length:14},(_,i)=><i key={i} style={{
+      '--left':`${(i*37)%100}%`,'--delay':`${-(i*1.13)%16}s`,
+      '--duration':`${14+(i%6)*1.8}s`,'--size':`${5+(i%4)*2}px`,
+      '--sway':`${(i%2?1:-1)*(18+(i%5)*8)}px`
+    }}/>) }
   </div>;
 }
 
-function useViewportVideo(ref, { loopWhenVisible = true, eager = false } = {}) {
+function useViewportVideo(ref, { eager = false } = {}) {
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
     let active = false;
-    let userPaused = false;
     video.loop = false;
     video.muted = true;
     video.playsInline = true;
     video.preload = eager ? 'auto' : 'metadata';
     const tryPlay = () => {
-      if (!active || userPaused) return;
-      if (video.ended && loopWhenVisible) video.currentTime = 0;
-      if (!video.ended) video.play().catch(() => {});
+      if (active && !video.ended) video.play().catch(() => {});
     };
-    const onPause = () => { if (active && !video.ended) userPaused = true; };
-    const onPlay = () => { userPaused = false; };
-    const onEnded = () => { if (active && loopWhenVisible) { video.currentTime = 0; video.play().catch(() => {}); } };
-    video.addEventListener('pause', onPause);
-    video.addEventListener('play', onPlay);
-    video.addEventListener('ended', onEnded);
     const observer = new IntersectionObserver(entries => {
       const entry = entries[0];
       const visible = entry.isIntersecting && entry.intersectionRatio >= 0.35;
       active = visible;
       if (visible) {
-        userPaused = false;
         if (video.readyState === 0) video.load();
         tryPlay();
       } else {
-        userPaused = false;
         video.pause();
       }
     }, {threshold:[0,0.15,0.35,0.6], rootMargin:'0px'});
     observer.observe(video);
-    return () => {
-      active = false; observer.disconnect();
-      video.removeEventListener('pause', onPause);
-      video.removeEventListener('play', onPlay);
-      video.removeEventListener('ended', onEnded);
-      video.pause();
-    };
-  }, [ref, loopWhenVisible, eager]);
+    return () => { active = false; observer.disconnect(); video.pause(); };
+  }, [ref, eager]);
 }
 
 function VideoPanel({ src, title, className = '', id, missing = false }) {
   const ref = useRef(null);
-  useViewportVideo(ref, {loopWhenVisible:true});
+  useViewportVideo(ref);
   return <div className={`video-panel ${className}`} id={id}>
     {missing ? <div className="video-missing"><span>✧</span><strong>{title}</strong><small>Celebration video will be added soon</small></div> :
       <video ref={ref} playsInline muted preload="metadata" poster={`${BASE}images/video-poster.svg`} aria-label={title || 'Wedding celebration video'}>
@@ -143,11 +126,10 @@ function ScratchCard({ kind, heading, subtitle, children, image, onRevealAgain }
     canvas.width=Math.round(rect.width*dpr); canvas.height=Math.round(rect.height*dpr);
     const ctx=canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
     const g=ctx.createLinearGradient(0,0,rect.width,rect.height);
-    g.addColorStop(0,'#c9b29d');g.addColorStop(.48,'#eee2d0');g.addColorStop(1,'#b99d84');
+    g.addColorStop(0,'#b98b35');g.addColorStop(.22,'#f8e99b');g.addColorStop(.48,'#c49a42');g.addColorStop(.72,'#fff0a8');g.addColorStop(1,'#a77a2e');
     ctx.globalCompositeOperation='source-over';ctx.fillStyle=g;ctx.fillRect(0,0,rect.width,rect.height);
     for(let i=0;i<230;i++){ctx.fillStyle=`rgba(255,255,255,${Math.random()*.32})`;ctx.beginPath();ctx.arc(Math.random()*rect.width,Math.random()*rect.height,Math.random()*1.5,0,Math.PI*2);ctx.fill();}
-    ctx.textAlign='center';ctx.fillStyle='#6e263a';ctx.font='italic 19px Georgia';ctx.fillText('A little surprise awaits',rect.width/2,rect.height/2-5);
-    ctx.font='10px Marcellus, Georgia';ctx.fillText('SCRATCH TO REVEAL',rect.width/2,rect.height/2+22);
+    ctx.textAlign='center';ctx.fillStyle='#513719';ctx.font='600 16px Marcellus, Georgia';ctx.fillText('✦  SCRATCH TO REVEAL  ✦',rect.width/2,rect.height/2+5);
   },[]);
   useEffect(()=>{paint();const resize=()=>{if(!revealedRef.current)paint();};window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize);},[paint]);
   const getPoint=e=>{const r=canvasRef.current.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
@@ -172,6 +154,7 @@ function ScratchCard({ kind, heading, subtitle, children, image, onRevealAgain }
   };
   const reset=()=>{revealedRef.current=false;drawing.current=false;last.current=null;setRevealed(false);setTimeout(paint,60);onRevealAgain?.();};
   return <section className={`scratch-section paper-section ${kind}-scratch`}>
+    {kind === 'photo' && <PetalFall/>}
     <p className="eyebrow">{kind==='date'?'A LITTLE SURPRISE AWAITS':'A GLIMPSE OF US'}</p>
     <h2>{heading}</h2>
     {subtitle&&<p className="scratch-subtitle">{subtitle}</p>}
@@ -181,7 +164,7 @@ function ScratchCard({ kind, heading, subtitle, children, image, onRevealAgain }
       {revealed&&<div key={burst} className="celebration-burst" aria-hidden="true">{Array.from({length:48},(_,i)=><i key={i} style={{'--angle':`${i*7.5}deg`,'--distance':`${65+(i%6)*17}px`,'--delay':`${(i%8)*.025}s`}}>{i%3===0?'❀':i%3===1?'✿':'✧'}</i>)}</div>}
     </div>
     <p className="scratch-hint">{revealed?'The surprise is revealed!':'Scratch with your finger to reveal'}</p>
-    {revealed&&<button className="reveal-again" onClick={reset}>↻ &nbsp; REVEAL AGAIN</button>}
+    {revealed&&kind === 'photo'&&<button className="reveal-again" onClick={reset}>↻ &nbsp; REVEAL AGAIN</button>}
   </section>;
 }
 
@@ -191,13 +174,16 @@ function Countdown() {
   useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id);},[]);
   const diff=Math.max(0,target-now);
   const values=[Math.floor(diff/86400000),Math.floor(diff/3600000)%24,Math.floor(diff/60000)%60,Math.floor(diff/1000)%60];
-  return <section className="countdown-section paper-section" id="countdown"><p className="eyebrow">THE CELEBRATION BEGINS</p><h2>Counting Down to Forever</h2>
-    <ScratchCard kind="date" heading="Save The Date" subtitle="Uncover the day we begin our forever.">
-      <div className="date-reveal"><small>THE WEDDING DAY</small><strong>2 February 2027</strong><span>Samkit & Tarushi</span></div>
+  return <section className="countdown-section paper-section" id="countdown">
+    <PetalFall/>
+    <p className="eyebrow">COUNTDOWN TO CELEBRATIONS</p><h2>Save The Date</h2>
+    <ScratchCard kind="date" heading="" subtitle="">
+      <div className="date-reveal">
+        <small>SAVE THE DATE</small><strong>2nd February 2027</strong><span>Samkit &amp; Tarushi</span>
+        <div className="countdown-grid">{values.map((v,i)=><div key={i}><strong>{String(v).padStart(2,'0')}</strong><span>{['DAYS','HOURS','MINUTES','SECONDS'][i]}</span></div>)}</div>
+        {diff===0&&<p className="countdown-finished">Today, we begin forever.</p>}
+      </div>
     </ScratchCard>
-    <div className="date-plaque">31 January – 2 February 2027</div>
-    <div className="countdown-grid">{values.map((v,i)=><div key={i}><strong>{String(v).padStart(2,'0')}</strong><span>{['DAYS','HOURS','MINUTES','SECONDS'][i]}</span></div>)}</div>
-    {diff===0&&<p className="countdown-finished">Today, we begin forever.</p>}
   </section>;
 }
 
@@ -218,19 +204,30 @@ function VenueSection() {
   </section>;
 }
 
+function RSVPContacts() {
+  return <section className="rsvp-contact-section paper-section" aria-label="RSVP contacts">
+    <div className="rsvp-contact-card">
+      <h2>RSVP</h2><p className="contact-family">Singhal Family</p>
+      <div className="contact-numbers">{RSVP_CONTACTS.map(c=><a key={c.number} href={`tel:${c.number}`}>☎ &nbsp; +91 {c.number}</a>)}</div>
+    </div>
+  </section>;
+}
+
 function RSVP() {
   const [name,setName]=useState(''),[phone,setPhone]=useState(''),[guests,setGuests]=useState('1'),[attendance,setAttendance]=useState('Joyfully accepting'),[message,setMessage]=useState('');
   const [submitted,setSubmitted]=useState(false);
+  const [secondaryUrl,setSecondaryUrl]=useState('');
   const submit=e=>{
     e.preventDefault();
     const body=[`Wedding RSVP — Samkit & Tarushi`,`Name: ${name}`,`Phone: ${phone}`,`Guests: ${guests}`,`Attendance: ${attendance}`,`Message: ${message||'—'}`].join('\n');
     const urls=RSVP_CONTACTS.map(c=>`https://wa.me/${c.wa}?text=${encodeURIComponent(body)}`);
-    // Open both requested contacts in separate tabs; browsers may restrict the second tab.
-    window.open(urls[0],'_blank','noopener,noreferrer');
+    setSecondaryUrl(urls[1]);
     setSubmitted(true);
-    setTimeout(()=>{ const link=document.getElementById('secondary-rsvp-link'); if(link) link.href=urls[1]; },0);
+    window.open(urls[0],'_blank','noopener,noreferrer');
   };
-  return <section className="rsvp-section paper-section" id="rsvp"><p className="eyebrow">KINDLY RESPOND</p><h2>RSVP</h2><p className="rsvp-intro">Your presence will make our celebration complete.</p>
+  return <section className="rsvp-section paper-section" id="rsvp">
+    <p className="eyebrow">JOIN THE CELEBRATION</p><h2>Confirm Your Attendance</h2>
+    <p className="rsvp-intro">Kindly RSVP and let us know if you can join us.</p>
     <form onSubmit={submit} className="rsvp-form">
       <label>Your name<input value={name} onChange={e=>setName(e.target.value)} placeholder="Enter your name" required maxLength={80}/></label>
       <label>Phone number<input type="tel" inputMode="numeric" pattern="[0-9+() -]{8,18}" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Your contact number" required/></label>
@@ -239,8 +236,22 @@ function RSVP() {
       <label>A little message (optional)<textarea rows="3" value={message} onChange={e=>setMessage(e.target.value)} placeholder="Send your wishes..."/></label>
       <button className="rsvp-submit" type="submit">SEND RSVP ON WHATSAPP</button>
     </form>
-    {submitted&&<div className="rsvp-followup"><p>WhatsApp opened for Suresh Chand. You can also send this RSVP to Saurabh Kumar:</p><a id="secondary-rsvp-link" href={`https://wa.me/${RSVP_CONTACTS[1].wa}`} target="_blank" rel="noreferrer">MESSAGE SAURABH KUMAR ↗</a></div>}
-    <div className="rsvp-contact"><p>For assistance</p>{RSVP_CONTACTS.map(c=><p key={c.number}>{c.name} · <a href={`tel:${c.number}`}>{c.number}</a></p>)}</div>
+    {submitted&&<div className="rsvp-followup"><p>To share your RSVP with the second family contact as well:</p><a href={secondaryUrl} target="_blank" rel="noreferrer">MESSAGE SAURABH KUMAR ↗</a></div>}
+  </section>;
+}
+
+function WithLove() {
+  return <section className="with-love-section paper-section" id="with-love">
+    <div className="with-love-card"><h2>With Love</h2><p className="compliments-kicker">WITH BEST COMPLIMENTS</p><div className="with-love-divider">✧</div>
+      <div className="compliments-list">
+        <span>Lt. Smt Sangita &amp; Suresh Chand Jain</span>
+        <span>Smt Kanta &amp; Ashok Kumar Jain</span>
+        <span>Shweta &amp; Sanjeev Jain</span>
+        <span>Isha &amp; Ravi Jain</span>
+        <span>Rachna &amp; Sanjeev Jain</span>
+        <span>Vanshika</span>
+      </div>
+    </div>
   </section>;
 }
 
@@ -255,7 +266,6 @@ export default function App() {
     {!ready&&<Preloader onReady={onReady}/>}
     {ready&&!opened&&<Envelope onOpen={openInvitation}/>}
     {opened&&<>
-      <PetalFall/>
       <button className={`music-control ${musicOn?'is-playing':''}`} onClick={toggleMusic} aria-label={musicOn?'Pause wedding music':'Play wedding music'}>{musicOn?'Ⅱ':'♫'}</button>
       <OpeningVideo/>
       <ParentsSection/>
@@ -269,8 +279,10 @@ export default function App() {
         </article>)}
       </section>
       <VenueSection/>
+      <WithLove/>
+      <RSVPContacts/>
       <RSVP/>
-      <footer className="site-footer"><img src={`${BASE}images/st-monogram.png`} alt="ST monogram"/><p>With love & blessings</p><h2>Samkit <i>&</i> Tarushi</h2><small>31 JANUARY – 2 FEBRUARY 2027</small><div className="footer-compliments"><p>With best compliments</p><span>Lt. Smt Sangita & Suresh Chand Jain</span><span>Smt Kanta & Ashok Kumar Jain</span><span>Shweta & Sanjeev Jain</span><span>Isha & Ravi Jain</span><span>Rachna & Sanjeev Jain</span><span>Vanshika</span></div></footer>
+      <footer className="site-footer"><img src={`${BASE}images/st-monogram.png`} alt="ST monogram"/><p>With love & blessings</p><h2>Samkit <i>&</i> Tarushi</h2><small>31 JANUARY – 2 FEBRUARY 2027</small></footer>
     </>}
   </main>;
 }

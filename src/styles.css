@@ -142,3 +142,47 @@ body { background: var(--paper); }
 .footer-compliments p{font:9px Marcellus,serif;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
 @media(min-width:760px){.venue-list{grid-template-columns:repeat(3,minmax(0,1fr))}.venue-card{padding:22px 12px}.parents-video video{object-fit:contain}}
 @media(prefers-reduced-motion:reduce){.global-petals{display:none}.opening-scroll{animation:none}}
+
+
+/* Reference-aligned final corrections */
+/* Petals are confined to selected still-image sections; never cover video, venue, RSVP or footer. */
+.global-petals{display:none!important}
+.section-petals{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+.section-petals i{position:absolute;top:-28px;left:var(--left);width:var(--size);height:calc(var(--size)*1.55);border-radius:85% 15% 85% 15%;background:linear-gradient(135deg,#f3b9c2,#bd526b 72%);opacity:.5;filter:drop-shadow(0 1px 2px #65404a20);animation:globalPetalFall var(--duration) linear var(--delay) infinite}
+.countdown-section,.scratch-section{isolation:isolate}
+.countdown-section>.eyebrow,.countdown-section>h2,.countdown-section>.date-scratch,.scratch-section>*:not(.section-petals){position:relative;z-index:1}
+.date-scratch{padding:20px 0 24px!important;background:transparent!important}
+.date-scratch .scratch-frame{width:min(86vw,510px);max-width:510px;aspect-ratio:1.72/1;border-radius:20px;margin-bottom:8px}
+.date-scratch .scratch-hint{display:none}
+.date-scratch .scratch-frame.is-revealed{aspect-ratio:auto;min-height:260px;height:auto;overflow:visible}
+.date-scratch .scratch-underlay{position:relative;min-height:260px;padding:20px}
+.date-reveal{min-height:260px;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px 14px;background:linear-gradient(145deg,#fffdf7,#f2eadb);color:var(--wine)}
+.date-reveal>small{font:10px Marcellus,serif;letter-spacing:.22em;color:#8a7860}
+.date-reveal>strong{font:clamp(29px,7vw,43px) 'Great Vibes',cursive;font-weight:400}
+.date-reveal>span{font:11px Marcellus,serif;letter-spacing:.12em}
+.date-reveal .countdown-grid{width:100%;max-width:430px;margin-top:12px;gap:7px}
+.date-reveal .countdown-grid>div{padding:10px 2px 8px}
+.date-reveal .countdown-grid strong{font-size:clamp(19px,5vw,27px)}
+.date-reveal .countdown-grid span{font-size:7px}
+.date-scratch .reveal-again{display:none!important}
+.photo-scratch .section-petals{z-index:0}
+.photo-scratch>.eyebrow,.photo-scratch>h2,.photo-scratch>.scratch-subtitle,.photo-scratch>.scratch-frame,.photo-scratch>.scratch-hint,.photo-scratch>.reveal-again{position:relative;z-index:1}
+.video-panel,.video-panel video{background:#171b17!important}
+.event-video video{display:block;aspect-ratio:9/16;object-fit:contain;background:#171b17!important}
+.video-panel{min-height:180px}
+.with-love-section{padding-top:68px;padding-bottom:62px}
+.with-love-card,.rsvp-contact-card{width:min(100%,510px);margin:0 auto;border:1px solid #d4bd88;border-radius:34px;background:#fbf9f3;box-shadow:0 12px 32px #493b3d18;padding:35px 24px;color:var(--ink)}
+.with-love-card h2{font:clamp(42px,10vw,58px) 'Great Vibes',cursive;color:var(--wine);font-weight:400;margin:0}
+.with-love-divider{color:var(--gold);font-size:20px;margin:9px auto 20px}
+.compliments-list{display:flex;flex-direction:column;gap:15px;font:clamp(15px,4vw,19px) 'Cormorant Garamond',serif;color:#665a4d}
+.rsvp-contact-section{padding-top:10px;padding-bottom:45px}
+.rsvp-contact-card h2{font:12px Marcellus,serif;letter-spacing:.25em;color:var(--wine);margin:0 0 15px}
+.contact-family{font:clamp(25px,6vw,32px) 'Cormorant Garamond',serif;color:#5f554b;margin:0 0 20px}
+.contact-numbers{display:flex;flex-wrap:wrap;justify-content:center;gap:15px 22px}
+.contact-numbers a{color:#77695a;text-decoration:none;font:13px 'Cormorant Garamond',serif;white-space:nowrap}
+.rsvp-section{padding-top:50px}
+.rsvp-section h2{font-size:clamp(38px,9vw,52px)}
+.rsvp-followup{display:block}
+@media(prefers-reduced-motion:reduce){.section-petals{display:none}}
+
+.compliments-kicker{font:9px Marcellus,serif;letter-spacing:.2em;color:#9b8060;margin:8px 0 0}
