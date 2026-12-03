@@ -304,3 +304,63 @@ body { background: var(--paper); }
   100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(var(--distance)*-.18)) translateX(calc(var(--distance)*.42)) rotate(680deg) scale(.65)}
 }
 @media(max-width:380px){.countdown-below{gap:6px}.countdown-below>div{padding:11px 1px 9px}.countdown-below span{font-size:7px}}
+
+/* Final reference-match: clean foil scratch card, reveal-gated countdown, screen-wide confetti. */
+.date-scratch .scratch-frame,
+.date-scratch .scratch-frame.is-revealed {
+  width: min(88vw, 480px);
+  aspect-ratio: 2.15 / 1;
+  min-height: 0;
+  height: auto;
+  overflow: hidden;
+  border: 1px solid #b88d42;
+  border-radius: 16px;
+  background: linear-gradient(112deg, #a97828 0%, #f7e5a0 19%, #c39439 38%, #fff0b8 57%, #bd8b32 78%, #f4dfa0 100%);
+  box-shadow: 0 9px 24px #765b3025, inset 0 1px 0 #fff8d8;
+}
+.date-scratch .scratch-underlay {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+}
+.date-reveal {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 12px 18px;
+  gap: 7px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #8f243e;
+  text-align: center;
+}
+.date-reveal small { font: 9px Marcellus, Georgia, serif; letter-spacing: .25em; color: #72552b; }
+.date-reveal strong { font: clamp(28px, 7.3vw, 42px) 'Great Vibes', cursive; font-weight: 400; color: #8f243e; text-shadow: 0 1px 0 #fff4d3; }
+.date-reveal span { font: 11px Marcellus, Georgia, serif; letter-spacing: .13em; color: #75552d; }
+.countdown-below { margin: 24px auto 0; animation: countdownArrive .65s ease both; }
+@keyframes countdownArrive { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.confetti-viewport { position: fixed; inset: 0; z-index: 10050; overflow: hidden; pointer-events: none; }
+.confetti-particle {
+  position: absolute; left: var(--x); top: var(--y);
+  display: block; width: var(--w); height: var(--h);
+  border-radius: var(--shape);
+  background: hsl(var(--hue) 72% 58%);
+  box-shadow: 0 1px 4px #47321f30;
+  opacity: 0;
+  transform: translate3d(0,0,0) rotate(0deg) scale(.45);
+  animation: confettiFlight var(--duration) cubic-bezier(.16,.62,.22,1) var(--delay) both;
+}
+.confetti-particle:nth-child(3n) { background: hsl(var(--hue) 78% 72%); }
+.confetti-particle:nth-child(4n) { width: calc(var(--w) * 1.25); height: 4px; }
+.confetti-particle:nth-child(7n) { border-radius: 50%; }
+@keyframes confettiFlight {
+  0% { opacity: 0; transform: translate3d(0,0,0) rotate(0) scale(.4); }
+  9% { opacity: 1; }
+  42% { opacity: 1; transform: translate3d(var(--mid-x),var(--mid-y),0) rotate(var(--spin-a)) scale(1); }
+  100% { opacity: 0; transform: translate3d(var(--end-x),var(--end-y),0) rotate(var(--spin-b)) scale(.82); }
+}
+@media (prefers-reduced-motion: reduce) { .confetti-particle { animation-duration: .01ms !important; } }

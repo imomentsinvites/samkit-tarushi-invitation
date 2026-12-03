@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './styles.css';
 
 const BASE = `${import.meta.env.BASE_URL}assets/`;
@@ -207,10 +208,12 @@ function VideoPanel({ src, title, className = '', id, missing = false }) {
   </div>;
 }
 
-function OpeningVideo({ onComplete }) {
+function OpeningVideo({ onComplete, onScrollEnable }) {
   const ref = useRef(null);
   const [blocked, setBlocked] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const [scrollEnabled, setScrollEnabled] = useState(false);
+  const enableScroll = () => { setScrollEnabled(true); onScrollEnable?.(); };
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
@@ -221,6 +224,7 @@ function OpeningVideo({ onComplete }) {
     <video ref={ref} className="opening-fullscreen-video" src={`${BASE}opening-video.mp4`}
       poster={`${BASE}images/video-poster.svg`} playsInline muted autoPlay loop={false}
       preload="auto"
+      onTimeUpdate={e => { const v=e.currentTarget; if (v.duration && v.currentTime >= v.duration - 3) enableScroll(); }}
       onEnded={e => {
         const video = e.currentTarget;
         video.pause();
@@ -228,23 +232,65 @@ function OpeningVideo({ onComplete }) {
           video.currentTime = Math.max(0, video.duration - 0.04);
         }
         setCompleted(true);
+        enableScroll();
         onComplete?.();
       }}/>
 
     {blocked && <button className="opening-play" onClick={() => ref.current?.play().then(()=>setBlocked(false)).catch(()=>{})}>Tap to play invitation</button>}
-    {completed && <button className="opening-scroll" onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })} aria-label="Scroll to continue">
+    {(scrollEnabled || completed) && <button className="opening-scroll" onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })} aria-label="Scroll to continue">
       SCROLL DOWN <span>⌄<br/>⌄</span>
     </button>}
   </section>;
 }
 
-function ScratchCard({ kind, heading, subtitle, children, image, onRevealAgain }) {
+function ConfettiBurst({ anchorRef, trigger }) {
+  const [particles, setParticles] = useState([]);
+  useEffect(() => {
+    if (!trigger || !anchorRef.current) return;
+    const rect = anchorRef.current.getBoundingClientRect();
+    const originX = rect.left + rect.width / 2;
+    const originY = rect.top + rect.height * 0.42;
+    const width = window.innerWidth;
+    const next = Array.from({ length: 150 }, (_, i) => {
+      const midX = (Math.random() - 0.5) * width * 0.92;
+      const midY = -(70 + Math.random() * Math.min(260, window.innerHeight * 0.28));
+      return {
+        id: `${trigger}-${i}`,
+        style: {
+          '--x': `${originX}px`, '--y': `${originY}px`,
+          '--mid-x': `${midX * 0.62}px`, '--mid-y': `${midY}px`,
+          '--end-x': `${midX + (Math.random() - 0.5) * 150}px`,
+          '--end-y': `${100 + Math.random() * Math.min(560, window.innerHeight * 0.62)}px`,
+          '--spin-a': `${Math.random() * 540 - 270}deg`,
+          '--spin-b': `${Math.random() * 1100 - 550}deg`,
+          '--duration': `${2.5 + Math.random() * 1.35}s`,
+          '--delay': `${Math.random() * 0.24}s`,
+          '--hue': [344, 42, 28, 0, 48, 18, 330][i % 7],
+          '--shape': i % 5 === 0 ? '50%' : i % 5 === 1 ? '1px' : '2px',
+          '--w': `${5 + Math.random() * 7}px`, '--h': `${7 + Math.random() * 13}px`
+        }
+      };
+    });
+    setParticles(next);
+    const timer = window.setTimeout(() => setParticles([]), 4300);
+    return () => window.clearTimeout(timer);
+  }, [trigger, anchorRef]);
+  if (!particles.length) return null;
+  return createPortal(
+    <div className="confetti-viewport" aria-hidden="true">
+      {particles.map(p => <i className="confetti-particle" key={p.id} style={p.style} />)}
+    </div>, document.body
+  );
+}
+
+function ScratchCard({ kind, heading, subtitle, children, image, onRevealAgain, onReveal }) {
   const canvasRef = useRef(null);
   const drawing = useRef(false);
   const last = useRef(null);
   const revealedRef = useRef(false);
   const [revealed,setRevealed] = useState(false);
   const [burst,setBurst] = useState(0);
+  const frameRef = useRef(null);
   const paint = useCallback(() => {
     const canvas=canvasRef.current; if(!canvas) return;
     const rect=canvas.getBoundingClientRect(); if(!rect.width || !rect.height) return;
@@ -276,30 +322,25 @@ function ScratchCard({ kind, heading, subtitle, children, image, onRevealAgain }
   };
   const complete=()=>{
     if(revealedRef.current)return;
-    revealedRef.current=true;drawing.current=false;setRevealed(true);setBurst(v=>v+1);
+    revealedRef.current=true;drawing.current=false;setRevealed(true);setBurst(v=>v+1);onReveal?.();
   };
   const reset=()=>{revealedRef.current=false;drawing.current=false;last.current=null;setRevealed(false);setTimeout(paint,60);onRevealAgain?.();};
   return <section className={`scratch-section paper-section ${kind}-scratch`}>
     <p className="eyebrow">{kind==='date'?'A LITTLE SURPRISE AWAITS':'A GLIMPSE OF US'}</p>
     <h2>{heading}</h2>
     {subtitle&&<p className="scratch-subtitle">{subtitle}</p>}
-    <div className={`scratch-frame ${revealed?'is-revealed':''} ${image?'photo-frame':'date-frame'}`}>
+    <div ref={frameRef} className={`scratch-frame ${revealed?'is-revealed':''} ${image?'photo-frame':'date-frame'}`}>
       <div className="scratch-underlay">{children}</div>
       {!revealed&&<canvas ref={canvasRef} onPointerDown={e=>{e.preventDefault();drawing.current=true;e.currentTarget.setPointerCapture(e.pointerId);scratch(e);}} onPointerMove={scratch} onPointerUp={()=>{drawing.current=false;last.current=null;}} onPointerCancel={()=>{drawing.current=false;last.current=null;}}/>}
-      {revealed&&<div key={burst} className="celebration-burst" aria-hidden="true">{Array.from({length:110},(_,i)=><i key={i} style={{
-        '--angle': `${(i * 137.508) % 360}deg`,
-        '--distance': `${105 + (i % 11) * 22}px`,
-        '--delay': `${(i % 18) * 0.014}s`,
-        '--hue': `${[344, 42, 28, 0, 48, 18, 330][i % 7]}`,
-        '--shape': i % 4 === 0 ? '50%' : i % 4 === 1 ? '1px' : i % 4 === 2 ? '0' : '45%'
-      }}/>)}</div>}
     </div>
+    <ConfettiBurst anchorRef={frameRef} trigger={burst}/>
     <p className="scratch-hint">{revealed?'The surprise is revealed!':'Scratch with your finger to reveal'}</p>
     {revealed&&kind === 'photo'&&<button className="reveal-again" onClick={reset}>↻ &nbsp; REVEAL AGAIN</button>}
   </section>;
 }
 
 function Countdown() {
+  const [dateRevealed, setDateRevealed] = useState(false);
   const target=new Date('2027-02-02T20:00:00+05:30').getTime();
   const [now,setNow]=useState(Date.now());
   useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id);},[]);
@@ -309,13 +350,13 @@ function Countdown() {
     <PetalFall/>
     <p className="eyebrow">COUNTDOWN TO CELEBRATIONS</p><h2>Save The Date</h2>
     <div className="countdown-divider" aria-hidden="true"><span>✧</span></div>
-    <ScratchCard kind="date" heading="" subtitle="">
+    <ScratchCard kind="date" heading="" subtitle="" onReveal={() => setDateRevealed(true)}>
       <div className="date-reveal">
         <small>SAVE THE DATE</small><strong>2nd February 2027</strong><span>Samkit &amp; Tarushi</span>
       </div>
     </ScratchCard>
-    <div className="countdown-grid countdown-below">{values.map((v,i)=><div key={i}><strong>{String(v).padStart(2,'0')}</strong><span>{['DAYS','HOURS','MINUTES','SECONDS'][i]}</span></div>)}</div>
-    {diff===0&&<p className="countdown-finished">Today, we begin forever.</p>}
+    {dateRevealed && <div className="countdown-grid countdown-below">{values.map((v,i)=><div key={i}><strong>{String(v).padStart(2,'0')}</strong><span>{['DAYS','HOURS','MINUTES','SECONDS'][i]}</span></div>)}</div>}
+    {dateRevealed && diff===0&&<p className="countdown-finished">Today, we begin forever.</p>}
   </section>;
 }
 
@@ -388,7 +429,7 @@ function WithLove() {
 }
 
 export default function App() {
-  const [ready,setReady]=useState(false),[opened,setOpened]=useState(false),[musicOn,setMusicOn]=useState(false),[openingComplete,setOpeningComplete]=useState(false);
+  const [ready,setReady]=useState(false),[opened,setOpened]=useState(false),[musicOn,setMusicOn]=useState(false),[openingScrollEnabled,setOpeningScrollEnabled]=useState(false);
   const audioRef=useRef(null);
   const onReady=useCallback(()=>setReady(true),[]);
   const openInvitation=()=>{
@@ -405,11 +446,11 @@ export default function App() {
     }
   };
   useEffect(()=>{
-    if(!opened || openingComplete) return;
+    if(!opened || openingScrollEnabled) return;
     const previous=document.body.style.overflow;
     document.body.style.overflow='hidden';
     return ()=>{document.body.style.overflow=previous;};
-  },[opened,openingComplete]);
+  },[opened,openingScrollEnabled]);
   const toggleMusic=async()=>{const audio=audioRef.current;if(!audio)return;if(musicOn){audio.pause();setMusicOn(false);}else{try{await audio.play();setMusicOn(true);}catch{setMusicOn(false);}}};
   return <main className="site-shell">
     <audio ref={audioRef} src={`${BASE}music/wedding-music.mp3`} loop preload="none"/>
@@ -417,7 +458,7 @@ export default function App() {
     {ready&&!opened&&<Envelope onOpen={openInvitation}/>}
     {opened&&<>
       <button className={`music-control ${musicOn?'is-playing':''}`} onClick={toggleMusic} aria-label={musicOn?'Pause wedding music':'Play wedding music'}>{musicOn?'Ⅱ':'♫'}</button>
-      <OpeningVideo onComplete={()=>setOpeningComplete(true)}/>
+      <OpeningVideo onScrollEnable={()=>setOpeningScrollEnabled(true)}/>
       <ParentsSection/>
       <Countdown/>
       <ScratchCard kind="photo" heading="Something to cherish" subtitle="Scratch to uncover a favourite moment.">
