@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import './styles.css';
 
 const BASE = `${import.meta.env.BASE_URL}assets/`;
@@ -244,49 +243,79 @@ function OpeningVideo({ onComplete, onScrollEnable }) {
 }
 
 function ConfettiBurst({ anchorRef, trigger }) {
-  const [particles, setParticles] = useState([]);
   useEffect(() => {
     if (!trigger || !anchorRef.current) return;
     const rect = anchorRef.current.getBoundingClientRect();
     const originX = rect.left + rect.width / 2;
     const originY = rect.top + rect.height * 0.42;
-    const width = window.innerWidth;
-    const next = Array.from({ length: 150 }, (_, i) => {
-      // Give every piece its own launch, float and gravity path. The apex is
-      // deliberately separate from the landing point so the burst doesn't
-      // look like it suddenly drops as one cluster.
-      const midX = (Math.random() - 0.5) * width * 0.92;
-      const midY = -(90 + Math.random() * Math.min(300, window.innerHeight * 0.34));
-      const floatX = midX * (0.92 + Math.random() * 0.42);
-      const endX = midX * (1.05 + Math.random() * 0.55) + (Math.random() - 0.5) * 100;
-      return {
-        id: `${trigger}-${i}`,
-        style: {
-          '--x': `${originX}px`, '--y': `${originY}px`,
-          '--mid-x': `${midX * 0.72}px`, '--mid-y': `${midY}px`,
-          '--float-x': `${floatX}px`, '--float-y': `${midY * 0.28}px`,
-          '--end-x': `${endX}px`,
-          '--end-y': `${180 + Math.random() * Math.min(620, window.innerHeight * 0.72)}px`,
-          '--spin-a': `${Math.random() * 540 - 270}deg`,
-          '--spin-b': `${Math.random() * 1100 - 550}deg`,
-          '--duration': `${3.4 + Math.random() * 1.15}s`,
-          '--delay': `${Math.random() * 0.38}s`,
-          '--hue': [344, 42, 28, 0, 48, 18, 330][i % 7],
-          '--shape': i % 5 === 0 ? '50%' : i % 5 === 1 ? '1px' : '2px',
-          '--w': `${5 + Math.random() * 7}px`, '--h': `${7 + Math.random() * 13}px`
-        }
-      };
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    Object.assign(canvas.style, {
+      position: 'fixed', inset: '0', width: '100vw', height: '100vh',
+      pointerEvents: 'none', zIndex: '10050'
     });
-    setParticles(next);
-    const timer = window.setTimeout(() => setParticles([]), 5200);
-    return () => window.clearTimeout(timer);
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { canvas.remove(); return; }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.scale(dpr, dpr);
+
+    const colors = ['#a92f50', '#7d263f', '#d6ad57', '#f1d78b', '#f3dce0', '#d98ca1'];
+    const particles = Array.from({ length: 125 }, () => ({
+      x: originX,
+      y: originY,
+      vx: (Math.random() - 0.5) * 17,
+      vy: (Math.random() - 0.82) * 20,
+      size: 4 + Math.random() * 6,
+      stretch: 0.45 + Math.random() * 0.55,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rotation: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.24,
+      gravity: 0.24 + Math.random() * 0.2,
+      opacity: 1
+    }));
+
+    let frameId = 0;
+    let disposed = false;
+    const step = () => {
+      if (disposed) return;
+      ctx.clearRect(0, 0, width, height);
+      let active = false;
+      for (const p of particles) {
+        if (p.opacity <= 0) continue;
+        active = true;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.992;
+        p.rotation += p.spin;
+        p.opacity -= 0.0065;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.globalAlpha = Math.max(0, p.opacity);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size * p.stretch / 2, p.size, p.size * p.stretch);
+        ctx.restore();
+      }
+      if (active) frameId = requestAnimationFrame(step);
+      else canvas.remove();
+    };
+    frameId = requestAnimationFrame(step);
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frameId);
+      canvas.remove();
+    };
   }, [trigger, anchorRef]);
-  if (!particles.length) return null;
-  return createPortal(
-    <div className="confetti-viewport" aria-hidden="true">
-      {particles.map(p => <i className="confetti-particle" key={p.id} style={p.style} />)}
-    </div>, document.body
-  );
+  return null;
 }
 
 function ScratchCard({ kind, heading, subtitle, children, image, onRevealAgain, onReveal }) {
@@ -324,7 +353,7 @@ function ScratchCard({ kind, heading, subtitle, children, image, onRevealAgain, 
     let transparent=0,total=0;
     // Sample every fourth pixel for responsive mobile performance.
     for(let i=3;i<data.length;i+=16){total++;if(data[i]<32)transparent++;}
-    if(transparent/total>=0.65)complete();
+    if(transparent/total>=0.70)complete();
   };
   const complete=()=>{
     if(revealedRef.current)return;
