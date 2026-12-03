@@ -186,3 +186,87 @@ body { background: var(--paper); }
 @media(prefers-reduced-motion:reduce){.section-petals{display:none}}
 
 .compliments-kicker{font:9px Marcellus,serif;letter-spacing:.2em;color:#9b8060;margin:8px 0 0}
+
+/* Consolidated media-loading and interaction polish */
+.video-panel,
+.video-panel video {
+  background: #171b17 !important;
+}
+.video-panel video {
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+.video-panel video.is-ready {
+  opacity: 1;
+}
+.video-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  aspect-ratio: 9 / 16;
+  background: #171b17;
+  pointer-events: none;
+}
+.video-loading span {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #ffffff35;
+  border-top-color: #d5bd8c;
+  border-radius: 50%;
+  animation: videoLoadingSpin .8s linear infinite;
+}
+@keyframes videoLoadingSpin { to { transform: rotate(360deg); } }
+.parents-video .video-loading {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.video-load-error {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #171b17;
+  color: #f8f2e8;
+  font: 12px Marcellus, serif;
+  letter-spacing: .08em;
+  text-align: center;
+}
+
+/* Confetti appears only after a scratch card is fully revealed. */
+.celebration-burst i {
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 12px;
+  color: transparent !important;
+  background: hsl(var(--hue) 68% 62%);
+  border-radius: var(--shape);
+  box-shadow: 0 1px 3px #2f241c25;
+  transform: translate(-50%, -50%);
+  animation: scratchConfettiBurst 1.35s cubic-bezier(.12,.7,.2,1) both;
+  animation-delay: var(--delay);
+}
+.celebration-burst i:nth-child(2n) { width: 5px; height: 9px; }
+.celebration-burst i:nth-child(4n) { width: 9px; height: 5px; }
+@keyframes scratchConfettiBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(0deg) translateY(0) scale(.45);
+  }
+  12% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateY(calc(var(--distance) * -1)) rotate(320deg) scale(.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-loading span { animation: none; }
+  .celebration-burst { display: none; }
+}

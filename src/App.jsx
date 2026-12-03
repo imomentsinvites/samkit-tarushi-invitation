@@ -18,23 +18,100 @@ const VENUES = [
   { name: 'Antilia by Zion', area: 'Wedding venue', query: 'Antilia by Zion Delhi' },
 ];
 
-function Preloader({ onReady }) {
+function waitForImage(src) {
+  return new Promise(resolve => {
+    const image = new Image();
+    const done = () => resolve();
+    image.onload = done;
+    image.onerror = done;
+    image.src = src;
+    if (image.complete) done();
+  });
+}
+
+function waitForVideoFrame(src, timeoutMs = 14000) {
+  return new Promise(resolve => {
+    const video = document.createElement('video');
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      video.removeAttribute('src');
+      video.load();
+      resolve();
+    };
+    const timeout = setTimeout(finish, timeoutMs);
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.addEventListener('loadeddata', finish, { once: true });
+    video.addEventListener('error', finish, { once: true });
+    video.src = src;
+    video.load();
+  });
+}
+
+function warmVideoMetadata(src) {
+  const video = document.createElement('video');
+  video.preload = 'metadata';
+  video.muted = true;
+  video.playsInline = true;
+  video.src = src;
+  video.load();
+}
+
+function Preloader({ onReady, audioRef }) {
   const [progress, setProgress] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
-    const assets = [`${BASE}images/st-monogram.png`, `${BASE}entry-image.jpg`];
-    const images = assets.map(src => new Promise(resolve => {
-      const image = new Image(); image.onload = image.onerror = resolve; image.src = src;
-    }));
-    Promise.allSettled([...(document.fonts?.ready ? [document.fonts.ready] : []), ...images]).then(() => {
-      if (cancelled) return;
+    let finished = false;
+    const finish = () => {
+      if (cancelled || finished) return;
+      finished = true;
       setProgress(100);
-      setTimeout(() => !cancelled && onReady(), 250);
-    });
-    const fallback = setTimeout(() => { if (!cancelled) { setProgress(100); onReady(); } }, 5000);
-    return () => { cancelled = true; clearTimeout(fallback); };
-  }, [onReady]);
-  return <div className="preloader"><div className="preloader-mark"><img src={`${BASE}images/st-monogram.png`} alt="ST monogram"/></div><p className="preloader-kicker">A WEDDING CELEBRATION</p><h1>Samkit <em>&</em> Tarushi</h1><p className="preloader-caption">A new chapter begins</p><div className="load-track"><span style={{width:`${progress}%`}}/></div><small>Preparing your invitation · {progress}%</small></div>;
+
+      // Warm secondary media in the background. Do not keep guests waiting
+      // for every event video before showing the invitation.
+      warmVideoMetadata(`${BASE}parents-details.mp4`);
+      EVENTS.forEach(event => {
+        warmVideoMetadata(`${BASE}events/${event.file}`);
+      });
+
+      const audio = audioRef?.current;
+      if (audio) {
+        audio.preload = 'auto';
+        audio.load();
+      }
+      window.setTimeout(() => {
+        if (!cancelled) onReady();
+      }, 180);
+    };
+
+    Promise.all([
+      waitForImage(`${BASE}images/st-monogram.png`),
+      waitForImage(`${BASE}entry-image.jpg`),
+      document.fonts?.ready || Promise.resolve(),
+      waitForVideoFrame(`${BASE}opening-video.mp4`),
+    ]).then(finish);
+
+    // Fallback prevents a stalled network from trapping the guest at the loader.
+    const fallback = window.setTimeout(finish, 16000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(fallback);
+    };
+  }, [onReady, audioRef]);
+
+  return <div className="preloader">
+    <div className="preloader-mark"><img src={`${BASE}images/st-monogram.png`} alt="ST monogram"/></div>
+    <p className="preloader-kicker">A WEDDING CELEBRATION</p>
+    <h1>Samkit <em>&</em> Tarushi</h1>
+    <p className="preloader-caption">A new chapter begins</p>
+    <div className="load-track"><span style={{ width: `${progress}%` }}/></div>
+    <small>{progress === 100 ? 'Your invitation is ready' : 'Preparing your invitation…'}</small>
+  </div>;
 }
 
 function Envelope({ onOpen }) {
@@ -55,42 +132,78 @@ function PetalFall() {
   </div>;
 }
 
-function useViewportVideo(ref, { eager = false } = {}) {
+function useViewportVideo(ref) {
   useEffect(() => {
     const video = ref.current;
-    if (!video) return;
+    if (!video) return undefined;
+
     let active = false;
-    video.loop = false;
+    video.loop = true;
     video.muted = true;
     video.playsInline = true;
-    video.preload = eager ? 'auto' : 'metadata';
+    video.preload = 'metadata';
+
     const tryPlay = () => {
-      if (active && !video.ended) video.play().catch(() => {});
+      if (active && video.readyState >= 2) video.play().catch(() => {});
     };
+    const onReady = () => tryPlay();
+    video.addEventListener('loadeddata', onReady);
+    video.addEventListener('canplay', onReady);
+
     const observer = new IntersectionObserver(entries => {
       const entry = entries[0];
-      const visible = entry.isIntersecting && entry.intersectionRatio >= 0.35;
+      const visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
       active = visible;
       if (visible) {
+        video.preload = 'auto';
         if (video.readyState === 0) video.load();
         tryPlay();
       } else {
         video.pause();
       }
-    }, {threshold:[0,0.15,0.35,0.6], rootMargin:'0px'});
+    }, { threshold: [0, 0.1, 0.25, 0.5], rootMargin: '160px 0px' });
+
     observer.observe(video);
-    return () => { active = false; observer.disconnect(); video.pause(); };
-  }, [ref, eager]);
+    return () => {
+      active = false;
+      observer.disconnect();
+      video.removeEventListener('loadeddata', onReady);
+      video.removeEventListener('canplay', onReady);
+      video.pause();
+    };
+  }, [ref]);
 }
 
 function VideoPanel({ src, title, className = '', id, missing = false }) {
   const ref = useRef(null);
+  const [hasFrame, setHasFrame] = useState(false);
+  const [failed, setFailed] = useState(false);
   useViewportVideo(ref);
+
   return <div className={`video-panel ${className}`} id={id}>
-    {missing ? <div className="video-missing"><span>✧</span><strong>{title}</strong><small>Celebration video will be added soon</small></div> :
-      <video ref={ref} playsInline muted preload="metadata" poster={`${BASE}images/video-poster.svg`} aria-label={title || 'Wedding celebration video'}>
-        <source src={src} type="video/mp4"/>
-      </video>}
+    {missing ? (
+      <div className="video-missing">
+        <span>✧</span><strong>{title}</strong><small>Celebration video will be added soon</small>
+      </div>
+    ) : (
+      <>
+        {!hasFrame && !failed && <div className="video-loading" aria-hidden="true"><span/></div>}
+        {failed && <div className="video-load-error">{title === 'Sangeet' ? 'Sangeet video will be added soon' : 'This video is temporarily unavailable'}</div>}
+        <video
+          ref={ref}
+          className={hasFrame ? 'is-ready' : ''}
+          playsInline
+          muted
+          loop
+          preload="metadata"
+          onLoadedData={() => setHasFrame(true)}
+          onError={() => setFailed(true)}
+          aria-label={title || 'Wedding celebration video'}
+        >
+          <source src={src} type="video/mp4"/>
+        </video>
+      </>
+    )}
   </div>;
 }
 
@@ -106,7 +219,15 @@ function OpeningVideo() {
   return <section className="opening-stage" aria-label="Wedding invitation video">
     <video ref={ref} className="opening-fullscreen-video" src={`${BASE}opening-video.mp4`}
       poster={`${BASE}images/video-poster.svg`} playsInline muted autoPlay loop={false}
-      preload="auto"/>
+      preload="auto"
+      onEnded={e => {
+        const video = e.currentTarget;
+        video.pause();
+        if (Number.isFinite(video.duration) && video.duration > 0) {
+          video.currentTime = Math.max(0, video.duration - 0.04);
+        }
+      }}/>
+
     {blocked && <button className="opening-play" onClick={() => ref.current?.play().then(()=>setBlocked(false)).catch(()=>{})}>Tap to play invitation</button>}
     <div className="opening-scroll" aria-hidden="true">SCROLL <span>⌄</span></div>
   </section>;
@@ -154,14 +275,19 @@ function ScratchCard({ kind, heading, subtitle, children, image, onRevealAgain }
   };
   const reset=()=>{revealedRef.current=false;drawing.current=false;last.current=null;setRevealed(false);setTimeout(paint,60);onRevealAgain?.();};
   return <section className={`scratch-section paper-section ${kind}-scratch`}>
-    {kind === 'photo' && <PetalFall/>}
     <p className="eyebrow">{kind==='date'?'A LITTLE SURPRISE AWAITS':'A GLIMPSE OF US'}</p>
     <h2>{heading}</h2>
     {subtitle&&<p className="scratch-subtitle">{subtitle}</p>}
     <div className={`scratch-frame ${revealed?'is-revealed':''} ${image?'photo-frame':'date-frame'}`}>
       <div className="scratch-underlay">{children}</div>
       {!revealed&&<canvas ref={canvasRef} onPointerDown={e=>{e.preventDefault();drawing.current=true;e.currentTarget.setPointerCapture(e.pointerId);scratch(e);}} onPointerMove={scratch} onPointerUp={()=>{drawing.current=false;last.current=null;}} onPointerCancel={()=>{drawing.current=false;last.current=null;}}/>}
-      {revealed&&<div key={burst} className="celebration-burst" aria-hidden="true">{Array.from({length:48},(_,i)=><i key={i} style={{'--angle':`${i*7.5}deg`,'--distance':`${65+(i%6)*17}px`,'--delay':`${(i%8)*.025}s`}}>{i%3===0?'❀':i%3===1?'✿':'✧'}</i>)}</div>}
+      {revealed&&<div key={burst} className="celebration-burst" aria-hidden="true">{Array.from({length:64},(_,i)=><i key={i} style={{
+        '--angle': `${(i * 137.5) % 360}deg`,
+        '--distance': `${75 + (i % 7) * 19}px`,
+        '--delay': `${(i % 10) * 0.018}s`,
+        '--hue': `${[344, 42, 28, 0, 48][i % 5]}`,
+        '--shape': i % 3 === 0 ? '50%' : i % 3 === 1 ? '2px' : '0'
+      }}/>)}</div>}
     </div>
     <p className="scratch-hint">{revealed?'The surprise is revealed!':'Scratch with your finger to reveal'}</p>
     {revealed&&kind === 'photo'&&<button className="reveal-again" onClick={reset}>↻ &nbsp; REVEAL AGAIN</button>}
@@ -263,7 +389,7 @@ export default function App() {
   const toggleMusic=async()=>{const audio=audioRef.current;if(!audio)return;if(musicOn){audio.pause();setMusicOn(false);}else{try{await audio.play();setMusicOn(true);}catch{setMusicOn(false);}}};
   return <main className="site-shell">
     <audio ref={audioRef} src={`${BASE}music/wedding-music.mp3`} loop preload="none"/>
-    {!ready&&<Preloader onReady={onReady}/>}
+    {!ready&&<Preloader onReady={onReady} audioRef={audioRef}/>}
     {ready&&!opened&&<Envelope onOpen={openInvitation}/>}
     {opened&&<>
       <button className={`music-control ${musicOn?'is-playing':''}`} onClick={toggleMusic} aria-label={musicOn?'Pause wedding music':'Play wedding music'}>{musicOn?'Ⅱ':'♫'}</button>
@@ -275,7 +401,7 @@ export default function App() {
       </ScratchCard>
       <section className="events-section" id="events"><div className="section-heading"><p className="eyebrow">THE CELEBRATIONS</p><h2>Join Us For The Festivities</h2><span className="heading-flourish">✧　❀　✧</span></div>
         {EVENTS.map(event=><article className="event-block" key={event.id} aria-label={`${event.title} video`}>
-          <VideoPanel src={`${BASE}events/${event.file}`} title={event.title} className="event-video" missing={event.id==='sangeet'}/>
+          <VideoPanel src={`${BASE}events/${event.file}`} title={event.title} className="event-video" />
         </article>)}
       </section>
       <VenueSection/>
