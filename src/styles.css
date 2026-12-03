@@ -315,7 +315,7 @@ body { background: var(--paper); }
   overflow: hidden;
   border: 1px solid #b88d42;
   border-radius: 16px;
-  background: linear-gradient(112deg, #a97828 0%, #f7e5a0 19%, #c39439 38%, #fff0b8 57%, #bd8b32 78%, #f4dfa0 100%);
+  background: #fffdf8;
   box-shadow: 0 9px 24px #765b3025, inset 0 1px 0 #fff8d8;
 }
 .date-scratch .scratch-underlay {
