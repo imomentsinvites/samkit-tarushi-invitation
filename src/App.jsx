@@ -252,19 +252,25 @@ function ConfettiBurst({ anchorRef, trigger }) {
     const originY = rect.top + rect.height * 0.42;
     const width = window.innerWidth;
     const next = Array.from({ length: 150 }, (_, i) => {
+      // Give every piece its own launch, float and gravity path. The apex is
+      // deliberately separate from the landing point so the burst doesn't
+      // look like it suddenly drops as one cluster.
       const midX = (Math.random() - 0.5) * width * 0.92;
-      const midY = -(70 + Math.random() * Math.min(260, window.innerHeight * 0.28));
+      const midY = -(90 + Math.random() * Math.min(300, window.innerHeight * 0.34));
+      const floatX = midX * (0.92 + Math.random() * 0.42);
+      const endX = midX * (1.05 + Math.random() * 0.55) + (Math.random() - 0.5) * 100;
       return {
         id: `${trigger}-${i}`,
         style: {
           '--x': `${originX}px`, '--y': `${originY}px`,
-          '--mid-x': `${midX * 0.62}px`, '--mid-y': `${midY}px`,
-          '--end-x': `${midX + (Math.random() - 0.5) * 150}px`,
-          '--end-y': `${100 + Math.random() * Math.min(560, window.innerHeight * 0.62)}px`,
+          '--mid-x': `${midX * 0.72}px`, '--mid-y': `${midY}px`,
+          '--float-x': `${floatX}px`, '--float-y': `${midY * 0.28}px`,
+          '--end-x': `${endX}px`,
+          '--end-y': `${180 + Math.random() * Math.min(620, window.innerHeight * 0.72)}px`,
           '--spin-a': `${Math.random() * 540 - 270}deg`,
           '--spin-b': `${Math.random() * 1100 - 550}deg`,
-          '--duration': `${2.5 + Math.random() * 1.35}s`,
-          '--delay': `${Math.random() * 0.24}s`,
+          '--duration': `${3.4 + Math.random() * 1.15}s`,
+          '--delay': `${Math.random() * 0.38}s`,
           '--hue': [344, 42, 28, 0, 48, 18, 330][i % 7],
           '--shape': i % 5 === 0 ? '50%' : i % 5 === 1 ? '1px' : '2px',
           '--w': `${5 + Math.random() * 7}px`, '--h': `${7 + Math.random() * 13}px`
@@ -272,7 +278,7 @@ function ConfettiBurst({ anchorRef, trigger }) {
       };
     });
     setParticles(next);
-    const timer = window.setTimeout(() => setParticles([]), 4300);
+    const timer = window.setTimeout(() => setParticles([]), 5200);
     return () => window.clearTimeout(timer);
   }, [trigger, anchorRef]);
   if (!particles.length) return null;

@@ -364,3 +364,46 @@ body { background: var(--paper); }
   100% { opacity: 0; transform: translate3d(var(--end-x),var(--end-y),0) rotate(var(--spin-b)) scale(.82); }
 }
 @media (prefers-reduced-motion: reduce) { .confetti-particle { animation-duration: .01ms !important; } }
+
+
+/* Final scratch reveal + physically staged confetti motion. */
+.date-scratch .scratch-frame.is-revealed {
+  background: #fffdf8;
+  border: 1px solid #c6a66b;
+  box-shadow: 0 9px 24px #765b3018;
+}
+.date-scratch .scratch-frame.is-revealed .date-reveal {
+  background: #fffdf8;
+  box-shadow: inset 0 0 0 1px #dfcda5;
+}
+.confetti-particle {
+  animation: confettiFlight var(--duration) linear var(--delay) both;
+  will-change: transform, opacity;
+}
+@keyframes confettiFlight {
+  0% {
+    opacity: 0;
+    transform: translate3d(0,0,0) rotate(0deg) scale(.35);
+  }
+  10% {
+    opacity: 1;
+    transform: translate3d(calc(var(--mid-x) * .18), -24px, 0) rotate(55deg) scale(1);
+  }
+  38% {
+    opacity: 1;
+    transform: translate3d(var(--mid-x),var(--mid-y),0) rotate(var(--spin-a)) scale(1);
+    animation-timing-function: cubic-bezier(.18,.7,.25,1);
+  }
+  66% {
+    opacity: .96;
+    transform: translate3d(var(--float-x),var(--float-y),0) rotate(calc(var(--spin-a) + 180deg)) scale(.94);
+    animation-timing-function: cubic-bezier(.55,0,.9,.45);
+  }
+  88% {
+    opacity: .72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--end-x),var(--end-y),0) rotate(var(--spin-b)) scale(.72);
+  }
+}
