@@ -270,3 +270,37 @@ body { background: var(--paper); }
   .video-loading span { animation: none; }
   .celebration-burst { display: none; }
 }
+
+/* Revised to match the reference invitation's reveal + countdown hierarchy. */
+.countdown-section{padding-top:82px;padding-bottom:82px;background:linear-gradient(180deg,#fbf8f0 0%,#f4eee2 100%)}
+.countdown-section>.eyebrow{font-size:10px;letter-spacing:.28em;color:#a18a6c}
+.countdown-section>h2{font-size:clamp(46px,11vw,64px);color:#332c28;margin:4px 0 12px}
+.countdown-divider{width:min(72%,310px);height:1px;background:linear-gradient(90deg,transparent,#c7a66b,transparent);margin:0 auto 20px;position:relative}
+.countdown-divider span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:0 13px;background:#f8f4eb;color:#b9965d;font-size:14px}
+.date-scratch .scratch-frame{width:min(88vw,480px);aspect-ratio:2.15/1;border:1px solid #d4b46f;border-radius:17px;background:linear-gradient(110deg,#b58b38,#f8e6a2 24%,#c79b43 50%,#f9edbd 76%,#ad8134);box-shadow:0 10px 28px #765b3028}
+.date-scratch .scratch-frame.is-revealed{min-height:150px;height:auto;aspect-ratio:2.15/1;overflow:hidden}
+.date-scratch .scratch-underlay{min-height:0;height:100%;padding:12px;background:transparent}
+.date-reveal{width:100%;height:100%;min-height:125px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;background:linear-gradient(110deg,#fffdf7,#f3e9d7,#fffdf7);color:#90243f;border:1px solid #fff7e5}
+.date-reveal small{font:9px Marcellus,serif;letter-spacing:.24em;color:#8d7a61}
+.date-reveal strong{font:clamp(27px,7.2vw,43px) 'Great Vibes',cursive;font-weight:400;color:#982743}
+.date-reveal span{font:12px Marcellus,serif;letter-spacing:.12em;color:#8f2944}
+.countdown-below{width:min(92vw,430px);margin:30px auto 0;gap:10px}
+.countdown-below>div{background:#fffdfa;border:1px solid #e3d4b7;border-radius:17px;padding:14px 3px 12px;box-shadow:0 5px 16px #75664a0c}
+.countdown-below strong{font:italic clamp(24px,6vw,34px) 'Great Vibes',cursive;color:#982743}
+.countdown-below span{font:8px Marcellus,serif;letter-spacing:.14em;color:#9a8974}
+.opening-scroll{display:block;appearance:none;border:0;background:transparent;padding:10px 20px 18px;cursor:pointer;bottom:max(18px,env(safe-area-inset-bottom));font:10px Marcellus,serif;letter-spacing:.25em;color:#fff;text-shadow:0 2px 10px #0008;animation:softPulse 1.8s infinite}
+.opening-scroll span{display:block;font:25px/0.62 Georgia,serif;margin-top:9px;letter-spacing:0}
+
+/* Abundant celebratory confetti: petals remain a separate, occasional accent. */
+.celebration-burst{overflow:visible}
+.celebration-burst i{width:8px;height:15px;border-radius:2px;background:hsl(var(--hue) 78% 62%);box-shadow:0 1px 5px #49332330;animation:scratchConfettiBurst 2.2s cubic-bezier(.12,.65,.2,1) both;}
+.celebration-burst i:nth-child(3n){width:6px;height:6px;border-radius:50%}
+.celebration-burst i:nth-child(4n){width:11px;height:5px;border-radius:1px}
+.celebration-burst i:nth-child(5n){width:5px;height:18px;border-radius:4px}
+@keyframes scratchConfettiBurst{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(0) translate(0,0) scale(.3)}
+  9%{opacity:1}
+  42%{opacity:1;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(var(--distance)*-.72)) translateX(calc(var(--distance)*.24)) rotate(210deg) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(var(--distance)*-.18)) translateX(calc(var(--distance)*.42)) rotate(680deg) scale(.65)}
+}
+@media(max-width:380px){.countdown-below{gap:6px}.countdown-below>div{padding:11px 1px 9px}.countdown-below span{font-size:7px}}

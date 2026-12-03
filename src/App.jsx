@@ -207,9 +207,10 @@ function VideoPanel({ src, title, className = '', id, missing = false }) {
   </div>;
 }
 
-function OpeningVideo() {
+function OpeningVideo({ onComplete }) {
   const ref = useRef(null);
   const [blocked, setBlocked] = useState(false);
+  const [completed, setCompleted] = useState(false);
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
@@ -226,10 +227,14 @@ function OpeningVideo() {
         if (Number.isFinite(video.duration) && video.duration > 0) {
           video.currentTime = Math.max(0, video.duration - 0.04);
         }
+        setCompleted(true);
+        onComplete?.();
       }}/>
 
     {blocked && <button className="opening-play" onClick={() => ref.current?.play().then(()=>setBlocked(false)).catch(()=>{})}>Tap to play invitation</button>}
-    <div className="opening-scroll" aria-hidden="true">SCROLL <span>⌄</span></div>
+    {completed && <button className="opening-scroll" onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })} aria-label="Scroll to continue">
+      SCROLL DOWN <span>⌄<br/>⌄</span>
+    </button>}
   </section>;
 }
 
@@ -281,12 +286,12 @@ function ScratchCard({ kind, heading, subtitle, children, image, onRevealAgain }
     <div className={`scratch-frame ${revealed?'is-revealed':''} ${image?'photo-frame':'date-frame'}`}>
       <div className="scratch-underlay">{children}</div>
       {!revealed&&<canvas ref={canvasRef} onPointerDown={e=>{e.preventDefault();drawing.current=true;e.currentTarget.setPointerCapture(e.pointerId);scratch(e);}} onPointerMove={scratch} onPointerUp={()=>{drawing.current=false;last.current=null;}} onPointerCancel={()=>{drawing.current=false;last.current=null;}}/>}
-      {revealed&&<div key={burst} className="celebration-burst" aria-hidden="true">{Array.from({length:64},(_,i)=><i key={i} style={{
-        '--angle': `${(i * 137.5) % 360}deg`,
-        '--distance': `${75 + (i % 7) * 19}px`,
-        '--delay': `${(i % 10) * 0.018}s`,
-        '--hue': `${[344, 42, 28, 0, 48][i % 5]}`,
-        '--shape': i % 3 === 0 ? '50%' : i % 3 === 1 ? '2px' : '0'
+      {revealed&&<div key={burst} className="celebration-burst" aria-hidden="true">{Array.from({length:110},(_,i)=><i key={i} style={{
+        '--angle': `${(i * 137.508) % 360}deg`,
+        '--distance': `${105 + (i % 11) * 22}px`,
+        '--delay': `${(i % 18) * 0.014}s`,
+        '--hue': `${[344, 42, 28, 0, 48, 18, 330][i % 7]}`,
+        '--shape': i % 4 === 0 ? '50%' : i % 4 === 1 ? '1px' : i % 4 === 2 ? '0' : '45%'
       }}/>)}</div>}
     </div>
     <p className="scratch-hint">{revealed?'The surprise is revealed!':'Scratch with your finger to reveal'}</p>
@@ -303,13 +308,14 @@ function Countdown() {
   return <section className="countdown-section paper-section" id="countdown">
     <PetalFall/>
     <p className="eyebrow">COUNTDOWN TO CELEBRATIONS</p><h2>Save The Date</h2>
+    <div className="countdown-divider" aria-hidden="true"><span>✧</span></div>
     <ScratchCard kind="date" heading="" subtitle="">
       <div className="date-reveal">
         <small>SAVE THE DATE</small><strong>2nd February 2027</strong><span>Samkit &amp; Tarushi</span>
-        <div className="countdown-grid">{values.map((v,i)=><div key={i}><strong>{String(v).padStart(2,'0')}</strong><span>{['DAYS','HOURS','MINUTES','SECONDS'][i]}</span></div>)}</div>
-        {diff===0&&<p className="countdown-finished">Today, we begin forever.</p>}
       </div>
     </ScratchCard>
+    <div className="countdown-grid countdown-below">{values.map((v,i)=><div key={i}><strong>{String(v).padStart(2,'0')}</strong><span>{['DAYS','HOURS','MINUTES','SECONDS'][i]}</span></div>)}</div>
+    {diff===0&&<p className="countdown-finished">Today, we begin forever.</p>}
   </section>;
 }
 
@@ -382,10 +388,28 @@ function WithLove() {
 }
 
 export default function App() {
-  const [ready,setReady]=useState(false),[opened,setOpened]=useState(false),[musicOn,setMusicOn]=useState(false);
+  const [ready,setReady]=useState(false),[opened,setOpened]=useState(false),[musicOn,setMusicOn]=useState(false),[openingComplete,setOpeningComplete]=useState(false);
   const audioRef=useRef(null);
   const onReady=useCallback(()=>setReady(true),[]);
-  const openInvitation=()=>{if(opened)return;setOpened(true);};
+  const openInvitation=()=>{
+    if(opened)return;
+    setOpened(true);
+    const audio=audioRef.current;
+    if(audio){
+      audio.volume=0.75;
+      audio.preload='auto';
+      const playPromise=audio.play();
+      if(playPromise && typeof playPromise.then==='function'){
+        playPromise.then(()=>setMusicOn(true)).catch(()=>setMusicOn(false));
+      }
+    }
+  };
+  useEffect(()=>{
+    if(!opened || openingComplete) return;
+    const previous=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    return ()=>{document.body.style.overflow=previous;};
+  },[opened,openingComplete]);
   const toggleMusic=async()=>{const audio=audioRef.current;if(!audio)return;if(musicOn){audio.pause();setMusicOn(false);}else{try{await audio.play();setMusicOn(true);}catch{setMusicOn(false);}}};
   return <main className="site-shell">
     <audio ref={audioRef} src={`${BASE}music/wedding-music.mp3`} loop preload="none"/>
@@ -393,7 +417,7 @@ export default function App() {
     {ready&&!opened&&<Envelope onOpen={openInvitation}/>}
     {opened&&<>
       <button className={`music-control ${musicOn?'is-playing':''}`} onClick={toggleMusic} aria-label={musicOn?'Pause wedding music':'Play wedding music'}>{musicOn?'Ⅱ':'♫'}</button>
-      <OpeningVideo/>
+      <OpeningVideo onComplete={()=>setOpeningComplete(true)}/>
       <ParentsSection/>
       <Countdown/>
       <ScratchCard kind="photo" heading="Something to cherish" subtitle="Scratch to uncover a favourite moment.">
