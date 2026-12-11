@@ -383,7 +383,7 @@ function Countdown() {
   const values=[Math.floor(diff/86400000),Math.floor(diff/3600000)%24,Math.floor(diff/60000)%60,Math.floor(diff/1000)%60];
   return <section className="countdown-section paper-section" id="countdown">
     <PetalFall/>
-    <p className="eyebrow">COUNTDOWN TO CELEBRATIONS</p><h2>Save The Date</h2>
+    <p className="eyebrow">COUNTDOWN TO CELEBRATIONS</p><h2>Our Forever has a Date Now!!!</h2>
     <div className="countdown-divider" aria-hidden="true"><span>✧</span></div>
     <ScratchCard kind="date" heading="" subtitle="" onReveal={() => setDateRevealed(true)}>
       <div className="date-reveal">
@@ -392,6 +392,7 @@ function Countdown() {
     </ScratchCard>
     {dateRevealed && <div className="countdown-grid countdown-below">{values.map((v,i)=><div key={i}><strong>{String(v).padStart(2,'0')}</strong><span>{['DAYS','HOURS','MINUTES','SECONDS'][i]}</span></div>)}</div>}
     {dateRevealed && diff===0&&<p className="countdown-finished">Today, we begin forever.</p>}
+    <p className="countdown-blessing">Your presence &amp; blessings will make this joyous occasion even more special.</p>
   </section>;
 }
 
@@ -415,7 +416,7 @@ function VenueSection() {
 function RSVPContacts() {
   return <section className="rsvp-contact-section paper-section" aria-label="RSVP contacts">
     <div className="rsvp-contact-card">
-      <h2>RSVP</h2><p className="contact-family">Singhal Family</p>
+      <h2>RSVP</h2><p className="contact-family">Jain Family</p>
       <div className="contact-numbers">{RSVP_CONTACTS.map(c=><a key={c.number} href={`tel:${c.number}`}>☎ &nbsp; +91 {c.number}</a>)}</div>
     </div>
   </section>;
@@ -450,14 +451,14 @@ function RSVP() {
 
 function WithLove() {
   return <section className="with-love-section paper-section" id="with-love">
-    <div className="with-love-card"><h2>With Love</h2><p className="compliments-kicker">WITH BEST COMPLIMENTS</p><div className="with-love-divider">✧</div>
+    <div className="with-love-card"><h2>With Best Compliments</h2><div className="with-love-divider">✧</div>
       <div className="compliments-list">
-        <span>Lt. Smt Sangita &amp; Suresh Chand Jain</span>
-        <span>Smt Kanta &amp; Ashok Kumar Jain</span>
+        <span>Sh. Suresh Chand Jain &amp; Smt. Sangita Jain</span>
+        <span>Sh. Ashok Jain &amp; Smt Kanta Jain</span>
+        <span>Vanshika</span>
         <span>Shweta &amp; Sanjeev Jain</span>
         <span>Isha &amp; Ravi Jain</span>
         <span>Rachna &amp; Sanjeev Jain</span>
-        <span>Vanshika</span>
       </div>
     </div>
   </section>;
@@ -496,9 +497,6 @@ export default function App() {
       <OpeningVideo onScrollEnable={()=>setOpeningScrollEnabled(true)}/>
       <ParentsSection/>
       <Countdown/>
-      <ScratchCard kind="photo" heading="Something to cherish" subtitle="Scratch to uncover a favourite moment.">
-        <div className="couple-photo"><img src={`${BASE}images/couple-reveal.jpg`} alt="Samkit and Tarushi"/></div>
-      </ScratchCard>
       <section className="events-section" id="events"><div className="section-heading"><p className="eyebrow">THE CELEBRATIONS</p><h2>Join Us For The Festivities</h2><span className="heading-flourish">✧　❀　✧</span></div>
         {EVENTS.map(event=><article className="event-block" key={event.id} aria-label={`${event.title} video`}>
           <VideoPanel src={`${BASE}events/${event.file}`} title={event.title} className="event-video" />
