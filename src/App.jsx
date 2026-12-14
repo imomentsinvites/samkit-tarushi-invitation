@@ -361,7 +361,7 @@ function ScratchCard({ kind, heading, subtitle, children, image, onRevealAgain, 
   };
   const reset=()=>{revealedRef.current=false;drawing.current=false;last.current=null;setRevealed(false);setTimeout(paint,60);onRevealAgain?.();};
   return <section className={`scratch-section paper-section ${kind}-scratch`}>
-    <p className="eyebrow">{kind==='date'?'A LITTLE SURPRISE AWAITS':'A GLIMPSE OF US'}</p>
+    {kind !== 'date' && <p className="eyebrow">A GLIMPSE OF US</p>}
     <h2>{heading}</h2>
     {subtitle&&<p className="scratch-subtitle">{subtitle}</p>}
     <div ref={frameRef} className={`scratch-frame ${revealed?'is-revealed':''} ${image?'photo-frame':'date-frame'}`}>
@@ -383,7 +383,8 @@ function Countdown() {
   const values=[Math.floor(diff/86400000),Math.floor(diff/3600000)%24,Math.floor(diff/60000)%60,Math.floor(diff/1000)%60];
   return <section className="countdown-section paper-section" id="countdown">
     <PetalFall/>
-    <p className="eyebrow">COUNTDOWN TO CELEBRATIONS</p><h2>Our Forever has a Date Now!!!</h2>
+    <p className="eyebrow">A LITTLE SURPRISE AWAITS</p>
+    <h2>Our Forever has a Date Now!!!</h2>
     <div className="countdown-divider" aria-hidden="true"><span>✧</span></div>
     <ScratchCard kind="date" heading="" subtitle="" onReveal={() => setDateRevealed(true)}>
       <div className="date-reveal">
@@ -498,8 +499,13 @@ export default function App() {
       <ParentsSection/>
       <Countdown/>
       <section className="events-section" id="events"><div className="section-heading"><p className="eyebrow">THE CELEBRATIONS</p><h2>Join Us For The Festivities</h2><span className="heading-flourish">✧　❀　✧</span></div>
-        {EVENTS.map(event=><article className="event-block" key={event.id} aria-label={`${event.title} video`}>
+        {EVENTS.map(event=><article className="event-block" key={event.id} aria-label={`${event.title} celebration`}>
           <VideoPanel src={`${BASE}events/${event.file}`} title={event.title} className="event-video" />
+          <div className="event-caption">
+            <span>{event.date}</span>
+            <h3>{event.title}</h3>
+            <p>{event.time} <i>·</i> {event.venue}</p>
+          </div>
         </article>)}
       </section>
       <VenueSection/>
