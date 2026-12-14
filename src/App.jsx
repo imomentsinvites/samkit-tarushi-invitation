@@ -454,20 +454,8 @@ function NoSaganSection() {
   return <section className="blessings-section paper-section" id="no-sagan">
     <div className="blessings-card">
       <span className="blessings-ornament" aria-hidden="true">✧　❀　✧</span>
-      <p className="eyebrow">A LITTLE NOTE FROM OUR FAMILY</p>
-      <h2>No Sagan, Only Blessings</h2>
+      <h2><span>No Shagan</span><span>Only Blessings</span></h2>
       <span className="blessings-bottom" aria-hidden="true">❦</span>
-    </div>
-  </section>;
-}
-
-function GrandparentsBlessing() {
-  return <section className="grandparents-blessing paper-section" aria-label="Grandparents' blessings">
-    <div className="grandparents-blessing-inner">
-      <span className="grandparents-flourish" aria-hidden="true">✧　❀　✧</span>
-      <p>With the blessings of Grand Parents</p>
-      <h2>Sh. Suresh Chand &amp; Smt. Sangita Jain</h2>
-      <span className="grandparents-flourish" aria-hidden="true">❦</span>
     </div>
   </section>;
 }
@@ -476,6 +464,7 @@ function WithLove() {
   return <section className="with-love-section paper-section" id="with-love">
     <div className="with-love-card"><h2>With Best Compliments</h2><div className="with-love-divider">✧</div>
       <div className="compliments-list">
+          <span>Sh. Suresh Chand &amp; Smt. Sangita Jain</span>
           <span>Sh. Ashok Jain &amp; Smt Kanta Jain</span>
         <span>Vanshika</span>
         <span>Shweta &amp; Sanjeev Jain</span>
@@ -529,7 +518,6 @@ export default function App() {
       <RSVPContacts/>
       <NoSaganSection/>
       <RSVP/>
-      <GrandparentsBlessing/>
       <footer className="site-footer"><img src={`${BASE}images/st-monogram.png`} alt="ST monogram"/><p>With love & blessings</p><h2>Samkit <i>&</i> Tarushi</h2><small>31 JANUARY – 2 FEBRUARY 2027</small></footer>
     </>}
   </main>;
