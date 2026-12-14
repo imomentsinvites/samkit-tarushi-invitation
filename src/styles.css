@@ -774,3 +774,94 @@ html, body { background: #f7f3ea; }
   .event-video { border-radius: 2px !important; }
   .event-video video { border-radius: 2px !important; }
 }
+
+
+/* Family blessing note — styled as part of the ivory, navy and champagne invitation theme. */
+.blessings-section {
+  position: relative;
+  isolation: isolate;
+  padding: 66px 20px 72px;
+  text-align: center;
+  background: linear-gradient(180deg, #f8f5ed 0%, #f1ecdf 50%, #f8f5ed 100%);
+}
+.blessings-card {
+  position: relative;
+  width: min(100%, 510px);
+  margin: 0 auto;
+  padding: 42px 22px 34px;
+  overflow: hidden;
+  border: 1px solid #c9ad72;
+  border-radius: 30px;
+  background: linear-gradient(145deg, #fffdf7 0%, #f7f1e5 100%);
+  box-shadow: 0 14px 34px #14284412, inset 0 0 0 6px #c9ad7210;
+}
+.blessings-card::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid #d9c89f;
+  border-radius: 22px;
+  pointer-events: none;
+}
+.blessings-ornament {
+  display: block;
+  position: relative;
+  margin-bottom: 16px;
+  color: #b99a5e;
+  font-size: 19px;
+  letter-spacing: .12em;
+}
+.blessings-card .eyebrow {
+  position: relative;
+  margin: 0 0 13px;
+  color: #9c8062;
+  font-size: 9px;
+}
+.blessings-card h2 {
+  position: relative;
+  margin: 0;
+  color: #173354;
+  font: clamp(39px, 9vw, 52px) 'Great Vibes', cursive;
+  font-weight: 400;
+  line-height: 1.12;
+}
+.blessings-rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(190px, 65%);
+  margin: 19px auto 17px;
+  color: #b99a5e;
+}
+.blessings-rule::before, .blessings-rule::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #c9ad72);
+}
+.blessings-rule::after { transform: scaleX(-1); }
+.blessings-rule span { font-size: 11px; }
+.blessings-intro {
+  position: relative;
+  margin: 0 0 7px;
+  color: #746858;
+  font: italic clamp(17px, 4.5vw, 20px) 'Cormorant Garamond', serif;
+}
+.blessings-names {
+  position: relative;
+  margin: 0;
+  color: #173354;
+  font: 500 clamp(19px, 5vw, 24px) 'Cormorant Garamond', serif;
+  line-height: 1.35;
+}
+.blessings-bottom {
+  display: block;
+  position: relative;
+  margin-top: 19px;
+  color: #b99a5e;
+  font-size: 22px;
+}
+@media (max-width: 380px) {
+  .blessings-section { padding: 52px 15px 58px; }
+  .blessings-card { padding: 36px 17px 29px; }
+}

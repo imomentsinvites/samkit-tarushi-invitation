@@ -450,12 +450,25 @@ function RSVP() {
   </section>;
 }
 
+function BlessingsSection() {
+  return <section className="blessings-section paper-section" id="blessings">
+    <div className="blessings-card">
+      <span className="blessings-ornament" aria-hidden="true">✧　❀　✧</span>
+      <p className="eyebrow">A LITTLE NOTE FROM OUR FAMILY</p>
+      <h2>No Sagan, Only Blessings</h2>
+      <div className="blessings-rule" aria-hidden="true"><span>✦</span></div>
+      <p className="blessings-intro">With the blessings of Grand Parents</p>
+      <p className="blessings-names">Sh. Suresh Chand &amp; Smt. Sangita Jain</p>
+      <span className="blessings-bottom" aria-hidden="true">❦</span>
+    </div>
+  </section>;
+}
+
 function WithLove() {
   return <section className="with-love-section paper-section" id="with-love">
     <div className="with-love-card"><h2>With Best Compliments</h2><div className="with-love-divider">✧</div>
       <div className="compliments-list">
-        <span>Sh. Suresh Chand Jain &amp; Smt. Sangita Jain</span>
-        <span>Sh. Ashok Jain &amp; Smt Kanta Jain</span>
+          <span>Sh. Ashok Jain &amp; Smt Kanta Jain</span>
         <span>Vanshika</span>
         <span>Shweta &amp; Sanjeev Jain</span>
         <span>Isha &amp; Ravi Jain</span>
@@ -498,6 +511,7 @@ export default function App() {
       <OpeningVideo onScrollEnable={()=>setOpeningScrollEnabled(true)}/>
       <ParentsSection/>
       <Countdown/>
+      <BlessingsSection/>
       <section className="events-section" id="events"><div className="section-heading"><p className="eyebrow">THE CELEBRATIONS</p><h2>Join Us For The Festivities</h2><span className="heading-flourish">✧　❀　✧</span></div>
         {EVENTS.map(event=><article className="event-block" key={event.id} aria-label={`${event.title} celebration`}>
           <VideoPanel src={`${BASE}events/${event.file}`} title={event.title} className="event-video" />
