@@ -501,11 +501,6 @@ export default function App() {
       <section className="events-section" id="events"><div className="section-heading"><p className="eyebrow">THE CELEBRATIONS</p><h2>Join Us For The Festivities</h2><span className="heading-flourish">✧　❀　✧</span></div>
         {EVENTS.map(event=><article className="event-block" key={event.id} aria-label={`${event.title} celebration`}>
           <VideoPanel src={`${BASE}events/${event.file}`} title={event.title} className="event-video" />
-          <div className="event-caption">
-            <span>{event.date}</span>
-            <h3>{event.title}</h3>
-            <p>{event.time} <i>·</i> {event.venue}</p>
-          </div>
         </article>)}
       </section>
       <VenueSection/>
