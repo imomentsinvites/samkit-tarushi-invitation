@@ -179,7 +179,7 @@ body { background: var(--paper); }
 .rsvp-contact-card h2{font:12px Marcellus,serif;letter-spacing:.25em;color:var(--wine);margin:0 0 15px}
 .contact-family{font:clamp(25px,6vw,32px) 'Cormorant Garamond',serif;color:#5f554b;margin:0 0 20px}
 .contact-numbers{display:flex;flex-wrap:wrap;justify-content:center;gap:15px 22px}
-.contact-numbers a{color:#77695a;text-decoration:none;font:13px 'Cormorant Garamond',serif;white-space:nowrap}
+.contact-numbers a{color:#77695a;text-decoration:none;font:17px 'Cormorant Garamond',serif;white-space:nowrap}
 .rsvp-section{padding-top:50px}
 .rsvp-section h2{font-size:clamp(38px,9vw,52px)}
 .rsvp-followup{display:block}
