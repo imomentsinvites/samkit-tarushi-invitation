@@ -865,3 +865,36 @@ html, body { background: #f7f3ea; }
   .blessings-section { padding: 52px 15px 58px; }
   .blessings-card { padding: 36px 17px 29px; }
 }
+
+
+/* A separate grandparents' blessing, placed immediately above the footer. */
+.grandparents-blessing {
+  position: relative;
+  padding: 42px 20px 46px;
+  text-align: center;
+  background: #f8f5ed;
+}
+.grandparents-blessing-inner {
+  width: min(100%, 520px);
+  margin: 0 auto;
+  padding: 25px 18px 23px;
+  border-top: 1px solid #c9ad72;
+  border-bottom: 1px solid #c9ad72;
+}
+.grandparents-flourish {
+  display: block;
+  color: #b99a5e;
+  font-size: 17px;
+  letter-spacing: .12em;
+}
+.grandparents-blessing-inner p {
+  margin: 12px 0 7px;
+  color: #746858;
+  font: italic clamp(17px, 4.5vw, 20px) 'Cormorant Garamond', serif;
+}
+.grandparents-blessing-inner h2 {
+  margin: 0 0 13px;
+  color: #173354;
+  font: 500 clamp(20px, 5.2vw, 26px) 'Cormorant Garamond', serif;
+  line-height: 1.3;
+}
