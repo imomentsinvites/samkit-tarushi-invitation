@@ -236,8 +236,8 @@ function OpeningVideo({ onComplete, onScrollEnable }) {
       }}/>
 
     {blocked && <button className="opening-play" onClick={() => ref.current?.play().then(()=>setBlocked(false)).catch(()=>{})}>Tap to play invitation</button>}
-    {(scrollEnabled || completed) && <button className="opening-scroll" onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })} aria-label="Scroll to continue">
-      SCROLL DOWN <span>⌄<br/>⌄</span>
+    {(scrollEnabled || completed) && <button className="opening-scroll" onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })} aria-label="Scroll down to continue">
+      <img src="/assets/images/scroll-down.svg" alt="Scroll down" />
     </button>}
   </section>;
 }

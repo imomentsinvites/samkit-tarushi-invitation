@@ -867,3 +867,27 @@ html, body { background: #f7f3ea; }
   .blessings-card { padding: 36px 17px 29px; }
 }
 
+
+/* Matching bottom-centred scroll artwork */
+.opening-scroll {
+  position: absolute;
+  left: 50%;
+  right: auto;
+  bottom: max(8px, calc(env(safe-area-inset-bottom) + 6px));
+  transform: translateX(-50%);
+  display: block;
+  width: clamp(150px, 45vw, 230px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: softPulse 1.8s infinite;
+  z-index: 5;
+}
+.opening-scroll img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.opening-scroll span { display: none; }
