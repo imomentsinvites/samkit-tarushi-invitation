@@ -867,27 +867,46 @@ html, body { background: #f7f3ea; }
   .blessings-card { padding: 36px 17px 29px; }
 }
 
-
-/* Matching bottom-centred scroll artwork */
+/* Custom transparent SCROLL DOWN artwork — smaller, bottom-centred */
 .opening-scroll {
-  position: absolute;
-  left: 50%;
-  right: auto;
-  bottom: max(8px, calc(env(safe-area-inset-bottom) + 6px));
-  transform: translateX(-50%);
-  display: block;
-  width: clamp(150px, 45vw, 230px);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  pointer-events: auto;
-  animation: softPulse 1.8s infinite;
-  z-index: 5;
+  position: absolute !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: max(8px, calc(env(safe-area-inset-bottom) + 6px)) !important;
+  width: max-content !important;
+  max-width: 92vw !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: block !important;
+  transform: translateX(-50%) !important;
+  animation: none !important;
+  appearance: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  line-height: 0 !important;
+  z-index: 100 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
 }
+
 .opening-scroll img {
-  display: block;
-  width: 100%;
-  height: auto;
+  display: block !important;
+  width: clamp(150px, 45vw, 230px) !important;
+  max-width: 92vw !important;
+  height: auto !important;
+  margin: 0 !important;
+  object-fit: contain !important;
+  animation: scrollArtworkFloat 1.7s ease-in-out infinite !important;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.2));
 }
-.opening-scroll span { display: none; }
+
+@keyframes scrollArtworkFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-scroll img { animation: none !important; }
+}
